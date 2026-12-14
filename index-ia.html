@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <!-- Etiqueta esencial para que la web sea adaptable a móviles (Responsive Design) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patio Fantasy - Liga Fantasy de Fútbol de Recreo</title>
+
+    <!-- =====================================================================
+         ESTILOS CSS INTEGRADOS (Sin frameworks ni archivos externos)
+         ===================================================================== -->
+    <style>
+        /* Variables de color y tipografía para mantener coherencia visual */
+        :root {
+            --color-primario: #15803d;      /* Verde césped principal */
+            --color-secundario: #166534;    /* Verde oscuro para contrastes */
+            --color-acento: #eab308;        /* Amarillo tarjeta / trofeo */
+            --color-fondo: #f3f4f6;         /* Gris muy claro de fondo */
+            --color-tarjeta: #ffffff;       /* Blanco puro para bloques */
+            --color-texto: #1f2937;         /* Gris oscuro legible */
+            --color-texto-suave: #6b7280;   /* Gris medio para subtítulos */
+            --borde-redondeado: 12px;
+            --sombra-suave: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Reset básico para eliminar márgenes por defecto del navegador */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Desplazamiento suave al hacer clic en los enlaces del menú */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--color-fondo);
+            color: var(--color-texto);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* -----------------------------------------------------------------
+           1. CABECERA (HEADER)
+           ----------------------------------------------------------------- */
+        header {
+            background: linear-gradient(135deg, var(--color-secundario), var(--color-primario));
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 4px solid var(--color-acento);
+        }
+
+        .logo-titulo {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.4rem;
+        }
+
+        .eslogan {
+            font-size: 1.05rem;
+            color: #dcfce7;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* -----------------------------------------------------------------
+           2. MENÚ DE NAVEGACIÓN (NAV)
+           ----------------------------------------------------------------- */
+        nav {
+            background-color: #111827;
+            position: sticky; /* Se queda fijo arriba al bajar por la página */
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--sombra-suave);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap; /* Permite que los botones bajen de línea en pantallas muy estrechas */
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: background-color 0.2s, color 0.2s;
+            display: inline-block;
+        }
+
+        nav a:hover, nav a:focus {
+            background-color: var(--color-primario);
+            color: var(--color-acento);
+        }
+
+        /* -----------------------------------------------------------------
+           3. CONTENIDO PRINCIPAL (MAIN)
+           ----------------------------------------------------------------- */
+        main {
+            flex: 1; /* Empuja el pie de página hacia abajo */
+            width: 100%;
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Banner de bienvenida / resumen rápido */
+        .hero-resumen {
+            background-color: var(--color-tarjeta);
+            border-radius: var(--borde-redondeado);
+            padding: 1.75rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--sombra-suave);
+            border-left: 6px solid var(--color-primario);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .hero-texto h2 {
+            font-size: 1.4rem;
+            margin-bottom: 0.4rem;
+            color: var(--color-secundario);
+        }
+
+        .hero-texto p {
+            color: var(--color-texto-suave);
+        }
+
+        .badge-jornada {
+            background-color: #fef9c3;
+            color: #854d0e;
+            border: 1px solid #fde047;
+            padding: 0.6rem 1rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        /* Rejilla adaptable para las 3 funcionalidades [F1], [F2] y [F3] */
+        .grid-funcionalidades {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Tarjeta individual de cada funcionalidad */
+        .tarjeta-funcionalidad {
+            background-color: var(--color-tarjeta);
+            border-radius: var(--borde-redondeado);
+            padding: 1.5rem;
+            box-shadow: var(--sombra-suave);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-top: 4px solid var(--color-primario);
+        }
+
+        .etiqueta-f {
+            display: inline-block;
+            background-color: #dcfce7;
+            color: var(--color-secundario);
+            font-weight: 800;
+            font-size: 0.8rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            margin-bottom: 0.6rem;
+        }
+
+        .tarjeta-funcionalidad h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--color-texto);
+        }
+
+        .descripcion-f {
+            color: var(--color-texto-suave);
+            font-size: 0.95rem;
+            margin-bottom: 1.25rem;
+        }
+
+        /* Elementos visuales internos dentro de cada tarjeta (boceto de interfaz) */
+        .caja-demo {
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        /* Estilos específicos para F1: Mi Equipo */
+        .campo-mini {
+            background-color: #16a34a;
+            color: white;
+            border-radius: 6px;
+            padding: 0.75rem;
+            text-align: center;
+            font-size: 0.85rem;
+            border: 2px dashed rgba(255, 255, 255, 0.6);
+        }
+
+        .fila-jugadores {
+            display: flex;
+            justify-content: space-around;
+            margin: 0.5rem 0;
+        }
+
+        .ficha-jugador {
+            background-color: rgba(0, 0, 0, 0.35);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Estilos específicos para F2: Mercado */
+        .lista-mercado {
+            list-style: none;
+            font-size: 0.9rem;
+        }
+
+        .lista-mercado li {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.45rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .lista-mercado li:last-child {
+            border-bottom: none;
+        }
+
+        .precio {
+            font-weight: 700;
+            color: var(--color-primario);
+        }
+
+        /* Estilos específicos para F3: Clasificación */
+        .tabla-clasificacion {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .tabla-clasificacion th,
+        .tabla-clasificacion td {
+            padding: 0.45rem 0.3rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .tabla-clasificacion th {
+            color: var(--color-texto-suave);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .puntos {
+            font-weight: 800;
+            text-align: right;
+        }
+
+        /* Botones de acción de cada funcionalidad */
+        .btn-accion {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background-color: var(--color-primario);
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-accion:hover {
+            background-color: var(--color-secundario);
+        }
+
+        /* -----------------------------------------------------------------
+           4. PIE DE PÁGINA (FOOTER)
+           ----------------------------------------------------------------- */
+        footer {
+            background-color: #111827;
+            color: #9ca3af;
+            text-align: center;
+            padding: 1.5rem 1rem;
+            margin-top: 3rem;
+            font-size: 0.9rem;
+        }
+
+        footer strong {
+            color: white;
+        }
+
+        /* -----------------------------------------------------------------
+           5. ADAPTACIÓN A MÓVILES (MEDIA QUERIES)
+           ----------------------------------------------------------------- */
+        @media (max-width: 640px) {
+            .logo-titulo {
+                font-size: 1.75rem;
+            }
+
+            .hero-resumen {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            nav ul {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         1. CABECERA: Nombre del proyecto y eslogan
+         ===================================================================== -->
+    <header id="inicio">
+        <div class="logo-titulo">⚽ Patio Fantasy</div>
+        <p class="eslogan">Ficha a tus compañeros de clase, arma tu quinteto y gana la liga del recreo.</p>
+    </header>
+
+    <!-- =====================================================================
+         2. MENÚ DE NAVEGACIÓN: Enlaces directos a cada sección de la página
+         ===================================================================== -->
+    <nav aria-label="Menú principal">
+        <ul>
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#f1-equipo">[F1] Mi Equipo</a></li>
+            <li><a href="#f2-mercado">[F2] Mercado</a></li>
+            <li><a href="#f3-clasificacion">[F3] Clasificación</a></li>
+        </ul>
+    </nav>
+
+    <!-- =====================================================================
+         3. CONTENIDO PRINCIPAL: Resumen y las 3 funcionalidades ([F1], [F2], [F3])
+         ===================================================================== -->
+    <main>
+        <!-- Bloque superior de bienvenida -->
+        <section class="hero-resumen" aria-label="Estado de la liga">
+            <div class="hero-texto">
+                <h2>Liga Interclases • Temporada Escolar</h2>
+                <p>Gestiona tu presupuesto de <strong>100 M€</strong> y suma puntos con los goles y paradas reales de cada patio.</p>
+            </div>
+            <div class="badge-jornada">📅 Jornada 4 • Cierre: 11:15 h</div>
+        </section>
+
+        <!-- Contenedor en cuadrícula para las tres funcionalidades principales -->
+        <div class="grid-funcionalidades">
+
+            <!-- ...............................................................
+                 FUNCIONALIDAD 1 [F1]: Gestión de Alineación / Mi Equipo
+                 ............................................................... -->
+            <section id="f1-equipo" class="tarjeta-funcionalidad">
+                <div>
+                    <span class="etiqueta-f">[F1] Funcionalidad 1</span>
+                    <h3>Mi Equipo y Alineación</h3>
+                    <p class="descripcion-f">
+                        El usuario elige su formación para el partido del recreo y selecciona a sus 5 titulares antes de que suene el timbre.
+                    </p>
+
+                    <!-- Vista previa visual del campo -->
+                    <div class="caja-demo">
+                        <div class="campo-mini">
+                            <div class="fila-jugadores">
+                                <span class="ficha-jugador">DEL: Marcos (3ºB)</span>
+                            </div>
+                            <div class="fila-jugadores">
+                                <span class="ficha-jugador">MED: Lucía (3ºA)</span>
+                                <span class="ficha-jugador">MED: Hugo (3ºB)</span>
+                            </div>
+                            <div class="fila-jugadores">
+                                <span class="ficha-jugador">DEF: Sofía (3ºC)</span>
+                            </div>
+                            <div class="fila-jugadores">
+                                <span class="ficha-jugador">POR: Dani (3ºA)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="#f1-equipo" class="btn-accion">Editar Alineación</a>
+            </section>
+
+            <!-- ...............................................................
+                 FUNCIONALIDAD 2 [F2]: Mercado de Fichajes
+                 ............................................................... -->
+            <section id="f2-mercado" class="tarjeta-funcionalidad">
+                <div>
+                    <span class="etiqueta-f">[F2] Funcionalidad 2</span>
+                    <h3>Mercado de Fichajes</h3>
+                    <p class="descripcion-f">
+                        El usuario consulta los jugadores disponibles de otras clases, compara su rendimiento y ficha o vende según su presupuesto.
+                    </p>
+
+                    <!-- Vista previa de jugadores en venta -->
+                    <div class="caja-demo">
+                        <ul class="lista-mercado">
+                            <li>
+                                <span><strong>Elena M.</strong> (DEL • 4ºA)</span>
+                                <span class="precio">28,5 M€</span>
+                            </li>
+                            <li>
+                                <span><strong>Pablo R.</strong> (MED • 3ºC)</span>
+                                <span class="precio">19,0 M€</span>
+                            </li>
+                            <li>
+                                <span><strong>Carla G.</strong> (POR • 4ºB)</span>
+                                <span class="precio">15,2 M€</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <a href="#f2-mercado" class="btn-accion">Explorar Mercado</a>
+            </section>
+
+            <!-- ...............................................................
+                 FUNCIONALIDAD 3 [F3]: Clasificación y Puntos por Jornada
+                 ............................................................... -->
+            <section id="f3-clasificacion" class="tarjeta-funcionalidad">
+                <div>
+                    <span class="etiqueta-f">[F3] Funcionalidad 3</span>
+                    <h3>Clasificación de la Liga</h3>
+                    <p class="descripcion-f">
+                        El usuario consulta los puntos obtenidos tras los partidos del patio y comprueba su puesto en el ranking del instituto.
+                    </p>
+
+                    <!-- Vista previa de la tabla de posiciones -->
+                    <div class="caja-demo">
+                        <table class="tabla-clasificacion">
+                            <thead>
+                                <tr>
+                                    <th>Pos</th>
+                                    <th>Mánager / Clase</th>
+                                    <th style="text-align: right;">Pts</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1º</td>
+                                    <td>Rayo de 3ºB</td>
+                                    <td class="puntos">142</td>
+                                </tr>
+                                <tr>
+                                    <td>2º</td>
+                                    <td>Atlético Recreo</td>
+                                    <td class="puntos">136</td>
+                                </tr>
+                                <tr>
+                                    <td>3º</td>
+                                    <td>Los del Fondo FC</td>
+                                    <td class="puntos">128</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <a href="#f3-clasificacion" class="btn-accion">Ver Tabla Completa</a>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         4. PIE DE PÁGINA: Créditos del proyecto escolar
+         ===================================================================== -->
+    <footer>
+        <p><strong>Patio Fantasy</strong> • Proyecto Escolar de Desarrollo Web (2026)</p>
+        <p>Hecho con HTML5 y CSS3 puro • Sin frameworks externos</p>
+    </footer>
+
+</body>
+</html>
