@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fantasy Recreo - Instituto</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #0b1610;
+            color: #e8f5e9;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 25px 20px;
+            width: 100%;
+            max-width: 1100px;
+            background: linear-gradient(135deg, #1b4332 0%, #081c15 100%);
+            border-radius: 12px;
+            border: 1px solid #2d6a4f;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        header h1 {
+            font-size: 2.2rem;
+            color: #52b788;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        header p {
+            color: #b7e4c7;
+            font-size: 1rem;
+        }
+        .table-container {
+            width: 100%;
+            max-width: 1100px;
+            overflow-x: auto;
+            background-color: #12241a;
+            border-radius: 12px;
+            border: 1px solid #2d6a4f;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        thead {
+            background-color: #1b4332;
+            color: #d8f3dc;
+        }
+        th {
+            padding: 15px 16px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+            border-bottom: 2px solid #40916c;
+            white-space: nowrap;
+        }
+        th:hover {
+            background-color: #2d6a4f;
+        }
+        td {
+            padding: 13px 16px;
+            border-bottom: 1px solid #1e3a2b;
+            font-size: 0.95rem;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #152b1f;
+        }
+        tbody tr:hover {
+            background-color: #204230;
+            transition: background-color 0.2s ease;
+        }
+        a {
+            color: #74c69d;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        .estado-titular { background-color: #2d6a4f; color: #d8f3dc; }
+        .estado-suplente { background-color: #1d3557; color: #a8dadc; }
+        .estado-dudoso { background-color: #b5830d; color: #fff3b0; }
+        .estado-lesionado { background-color: #9b2226; color: #ffccd5; }
+        .error {
+            padding: 20px;
+            text-align: center;
+            color: #ffccd5;
+        }
+        footer {
+            margin-top: 25px;
+            color: #74c69d;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>⚽ Fantasy Recreo FC</h1>
+        <p>Mercado de fichajes, puntos y estado de los jugadores del instituto</p>
+    </header>
+
+    <div class="table-container">
+        <table id="tabla-datos">
+            <thead id="tabla-cabecera"></thead>
+            <tbody id="tabla-cuerpo"></tbody>
+        </table>
+        <div id="mensaje-error" class="error" style="display: none;"></div>
+    </div>
+
+    <footer id="pie">Cargando datos de la jornada...</footer>
+
+    <script>
+        let datosActuales = [];
+        let cabecerasActuales = [];
+        let ordenAsc = true;
+
+        function parsearLineaCSV(linea, separador) {
+            const resultado = [];
+            let actual = '';
+            let enComillas = false;
+
+            for (let i = 0; i < linea.length; i++) {
+                const c = linea[i];
+                if (c === '"') {
+                    if (enComillas && linea[i + 1] === '"') {
+                        actual += '"';
+                        i++;
+                    } else {
+                        enComillas = !enComillas;
+                    }
+                } else if (c === separador && !enComillas) {
+                    resultado.push(actual.trim());
+                    actual = '';
+                } else {
+                    actual += c;
+                }
+            }
+            resultado.push(actual.trim());
+            return resultado;
+        }
+
+        function formatearTitulo(texto) {
+            return texto.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+
+        function crearCelda(valor, columna) {
+            const td = document.createElement('td');
+            const limpio = valor.trim();
+
+            if (/^https?:\/\//i.test(limpio)) {
+                const a = document.createElement('a');
+                a.href = limpio;
+                a.textContent = limpio;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                td.appendChild(a);
+            } else if (columna.toLowerCase() === 'estado') {
+                const span = document.createElement('span');
+                const v = limpio.toLowerCase();
+                span.className = 'badge ';
+                if (v.includes('titular')) span.className += 'estado-titular';
+                else if (v.includes('suplente')) span.className += 'estado-suplente';
+                else if (v.includes('dudoso')) span.className += 'estado-dudoso';
+                else if (v.includes('lesionado')) span.className += 'estado-lesionado';
+                else span.className += 'estado-suplente';
+                span.textContent = limpio;
+                td.appendChild(span);
+            } else if (columna.toLowerCase().includes('valor')) {
+                td.textContent = limpio + ' M€';
+                td.style.fontWeight = 'bold';
+                td.style.color = '#95d5b2';
+            } else {
+                td.textContent = limpio;
+            }
+            return td;
+        }
+
+        function renderizarTabla(cabeceras, filas) {
+            const thead = document.getElementById('tabla-cabecera');
+            const tbody = document.getElementById('tabla-cuerpo');
+            thead.innerHTML = '';
+            tbody.innerHTML = '';
+
+            const trHead = document.createElement('tr');
+            cabeceras.forEach((col, index) => {
+                const th = document.createElement('th');
+                th.textContent = formatearTitulo(col) + ' ↕';
+                th.addEventListener('click', () => ordenarPorColumna(index));
+                trHead.appendChild(th);
+            });
+            thead.appendChild(trHead);
+
+            filas.forEach(fila => {
+                const tr = document.createElement('tr');
+                cabeceras.forEach((col, i) => {
+                    const valor = fila[i] !== undefined ? fila[i] : '';
+                    tr.appendChild(crearCelda(valor, col));
+                });
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('pie').textContent = `Mostrando ${filas.length} jugadores · Liga de Recreo`;
+        }
+
+        function ordenarPorColumna(index) {
+            ordenAsc = !ordenAsc;
+            datosActuales.sort((a, b) => {
+                const valA = (a[index] || '').trim();
+                const valB = (b[index] || '').trim();
+                const numA = parseFloat(valA.replace(',', '.'));
+                const numB = parseFloat(valB.replace(',', '.'));
+
+                if (!isNaN(numA) && !isNaN(numB)) {
+                    return ordenAsc ? numA - numB : numB - numA;
+                }
+                return ordenAsc ? valA.localeCompare(valB, 'es') : valB.localeCompare(valA, 'es');
+            });
+            renderizarTabla(cabecerasActuales, datosActuales);
+        }
+
+        fetch('proyectos.csv')
+            .then(respuesta => {
+                if (!respuesta.ok) throw new Error('No se pudo cargar proyectos.csv');
+                return respuesta.text();
+            })
+            .then(texto => {
+                const lineas = texto.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim() !== '');
+                if (lineas.length === 0) throw new Error('El archivo CSV está vacío');
+
+                const primeraLinea = lineas[0];
+                const numPuntoYComa = (primeraLinea.match(/;/g) || []).length;
+                const numComa = (primeraLinea.match(/,/g) || []).length;
+                const separador = numPuntoYComa >= numComa ? ';' : ',';
+
+                cabecerasActuales = parsearLineaCSV(primeraLinea, separador);
+                datosActuales = lineas.slice(1).map(l => parsearLineaCSV(l, separador));
+                renderizarTabla(cabecerasActuales, datosActuales);
+            })
+            .catch(err => {
+                const divError = document.getElementById('mensaje-error');
+                divError.style.display = 'block';
+                divError.textContent = 'Error: ' + err.message + '. Recuerda abrir la web con python3 -m http.server 8000 en lugar de hacer doble clic.';
+                document.getElementById('pie').textContent = 'Error al cargar los datos';
+            });
+    </script>
+</body>
+</html>
